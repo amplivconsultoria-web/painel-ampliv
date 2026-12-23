@@ -83,7 +83,7 @@ select:focus,input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(46,2
   <button id="imprimir">Imprimir / PDF</button>
 </div>
 <section id="relatorio"></section>
-<footer id="rodape">Busca ao vivo pela Marketing API da Meta.</footer><!-- painel-ampliv-sem-seguidores-v4 -->
+<footer id="rodape">Busca ao vivo pela Marketing API da Meta.</footer><!-- painel-ampliv-funil-vendas-v5 -->
 </main>
 <script>
 const fmtBRL=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -161,7 +161,7 @@ function render(e){
     if(e.vendas.valorConversao>0)h+=tile("Valor de conversão",null,e.vendas.valorConversao,"brl");
     if(e.vendas.roas)h+=tile("ROAS (vendas)",null,e.vendas.roas,"r");
     if(e.vendas.investimentoPorCompra)h+=tile("Investimento por compra",null,e.vendas.investimentoPorCompra,"brl");
-    h+="</div>";
+    h+="</div>"+funilHTML(e);
     h+=tabelaCampanhas("Campanhas de vendas",e.vendas.campanhas,[
       ["Compras",c=>c.compras==null?null:fmtN(c.compras)],
       ["Valor de conversão",c=>c.valorConversao?fmtBRL(c.valorConversao):null],
