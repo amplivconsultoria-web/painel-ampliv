@@ -2,10 +2,14 @@
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel Ampliv</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
 <style>
-:root{--bg:#0f1419;--card:#1a222c;--line:#2a3644;--txt:#eef3f7;--mut:#9fb0c0;--acc:#2ecc71;--acc2:#27ae60}
+:root{--bg:#0f1419;--card:#1a222c;--line:#2a3644;--txt:#eef3f7;--mut:#9fb0c0;--acc:#2ecc71;--acc2:#27ae60;--brand:#e30613}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
-header{padding:20px 24px;border-bottom:1px solid var(--line)}h1{font-size:22px;margin:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;border-bottom:2px solid var(--brand)}h1{font-size:22px;margin:0}
+.logo{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:0 0 auto;box-shadow:0 4px 14px rgba(227,6,19,.35)}
+@media (max-width:480px){header{padding:14px 16px}.logo{width:44px;height:44px;border-radius:10px}h1{font-size:20px}}
 main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
 .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .controls label{font-size:12px;color:var(--mut);display:block;margin-bottom:5px}
@@ -57,7 +61,7 @@ select:focus,input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(46,2
 .nota{color:var(--mut);font-size:12px;margin-top:6px;max-width:230px}
 @media print{.controls,.acoes,.aviso{display:none!important}#relatorio{display:block!important}body{background:#fff;color:#111}*{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}#conteudo{filter:none!important}}
 </style></head><body>
-<header><h1>Painel Ampliv</h1></header>
+<header><h1>Painel Ampliv</h1><img class="logo" src="logo.jpg" alt="Logo Ampliv" width="52" height="52"></header>
 <main>
 <div class="controls">
   <div><label for="cliente">Cliente</label>
@@ -83,7 +87,7 @@ select:focus,input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(46,2
   <button id="imprimir">Imprimir / PDF</button>
 </div>
 <section id="relatorio"></section>
-<footer id="rodape">Busca ao vivo pela Marketing API da Meta.</footer><!-- painel-ampliv-animacoes-v2 -->
+<footer id="rodape">Busca ao vivo pela Marketing API da Meta.</footer><!-- painel-ampliv-logo-v3 -->
 </main>
 <script>
 const fmtBRL=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
