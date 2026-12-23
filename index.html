@@ -21,13 +21,41 @@ button:disabled{opacity:.55;cursor:wait}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.tile .r{color:var(--mut);font-size:13px}.tile .v{font-size:26px;font-weight:700;margin-top:4px}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}h2{font-size:18px;margin:0 0 14px}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right}
-.fbar{margin:0 auto 8px;border-radius:12px;padding:12px 16px;text-align:center;color:#06281a;transition:width .9s ease}
+.fbar{margin:0 auto 8px;border-radius:12px;padding:12px 16px;text-align:center;color:#06281a;width:var(--w,100%)}
 .fbar .s{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}.fbar .v{font-size:24px;font-weight:800}.fbar .c{font-size:13px}
-@media (prefers-reduced-motion:reduce){.fbar{transition:none}}
+/* Animações (v2) */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes growBar{from{width:18%;opacity:.35}to{width:var(--w,100%);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseSoft{0%,100%{opacity:.45}50%{opacity:.85}}
+header,main>.controls,.acoes,footer{animation:fadeUp .6s ease both}
+main>.controls{animation-delay:.08s}.acoes{animation-delay:.16s}
+.anim-in{animation:fadeUp .65s cubic-bezier(.22,.8,.32,1) both}
+.fbar.anim-in{animation:growBar .85s cubic-bezier(.22,.8,.32,1) both}
+button{transition:background .25s ease,border-color .25s ease,transform .18s ease,box-shadow .25s ease}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+select,input[type=date],input[type=number]{transition:border-color .25s ease,box-shadow .25s ease}
+select:focus,input:focus{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(46,204,113,.18)}
+.tile{transition:transform .25s ease,border-color .25s ease}
+.tile:hover{transform:translateY(-2px);border-color:#3a4c60}
+#conteudo{transition:opacity .35s ease,filter .35s ease}
+#conteudo.buscando{opacity:.45;filter:blur(1.5px);pointer-events:none}
+#buscar.carregando::after{content:"";display:inline-block;width:14px;height:14px;margin-left:9px;vertical-align:-2px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.skeleton{border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px;background:var(--card)}
+.skeleton .linha{height:18px;border-radius:8px;background:#243447;margin-bottom:14px;animation:pulseSoft 1.1s ease-in-out infinite}
+.skeleton .linha.grande{height:44px;width:55%}
+.skeleton .linha.media{width:75%}
+.aviso.mostrar{animation:fadeUp .45s ease both}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+  #buscar.carregando::after{animation:none}
+}
 #relatorio{display:none}footer{color:var(--mut);font-size:13px;text-align:center;padding:10px}
 .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .nota{color:var(--mut);font-size:12px;margin-top:6px;max-width:230px}
-@media print{.controls,.acoes,.aviso{display:none!important}#relatorio{display:block!important}body{background:#fff;color:#111}}
+@media print{.controls,.acoes,.aviso{display:none!important}#relatorio{display:block!important}body{background:#fff;color:#111}*{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}#conteudo{filter:none!important}}
 </style></head><body>
 <header><h1>Painel Ampliv</h1></header>
 <main>
@@ -55,7 +83,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
   <button id="imprimir">Imprimir / PDF</button>
 </div>
 <section id="relatorio"></section>
-<footer id="rodape">Busca ao vivo pela Marketing API da Meta.</footer>
+<footer id="rodape">Busca ao vivo pela Marketing API da Meta.</footer><!-- painel-ampliv-animacoes-v2 -->
 </main>
 <script>
 const fmtBRL=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -63,6 +91,31 @@ const fmtN=v=>Math.round(v).toLocaleString("pt-BR");
 const fmtR=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let atual=null;
+const semMovimento=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function formatar(v,f){return f==="brl"?fmtBRL(v):f==="r"?fmtR(v):fmtN(v)}
+function num(v,f,cls){return `<span class="${cls||""}" data-count="${v}" data-fmt="${f}">${formatar(v,f)}</span>`}
+function animarNumeros(raiz){
+  raiz.querySelectorAll("[data-count]").forEach(el=>{
+    const alvo=Number(el.dataset.count),f=el.dataset.fmt;
+    if(semMovimento||!Number.isFinite(alvo)){el.textContent=formatar(alvo,f);return;}
+    const dur=850,inicio=performance.now();
+    const passo=agora=>{
+      const p=Math.min((agora-inicio)/dur,1),e=1-Math.pow(1-p,3);
+      el.textContent=formatar(alvo*e,f);
+      if(p<1)requestAnimationFrame(passo);else el.textContent=formatar(alvo,f);
+    };
+    requestAnimationFrame(passo);
+  });
+}
+function animarEntrada(raiz){
+  const els=raiz.querySelectorAll(".hero,.tile,section,.fbar");
+  els.forEach((el,i)=>{
+    el.classList.remove("anim-in");void el.offsetWidth;
+    el.style.animationDelay=(Math.min(i,14)*70)+"ms";
+    el.classList.add("anim-in");
+  });
+  animarNumeros(raiz);
+}
 
 function iso(d){return d.toISOString().slice(0,10)}
 function preset(dias){
@@ -71,7 +124,7 @@ function preset(dias){
   document.getElementById("ini").value=iso(ini);
   document.getElementById("fim").value=iso(fim);
 }
-function tile(r,v){return `<div class="tile"><div class="r">${r}</div><div class="v">${v}</div></div>`}
+function tile(r,v,raw,f){const valor=raw==null?v:num(raw,f||"n");return `<div class="tile"><div class="r">${r}</div><div class="v">${valor}</div></div>`}
 function seguidoresManual(){
   const v=Number(document.getElementById("seguidores").value);
   return Number.isFinite(v)&&v>=150?v:null;
@@ -83,7 +136,7 @@ function funilHTML(e,seg){
   if(seg)etapas.push(["Seguidores",seg]);
   if(!etapas.length)return "";
   let h="<section><h2>Funil do período</h2>";
-  etapas.forEach((s,i)=>{h+=`<div class="fbar" style="width:${larg[Math.min(i,6)]}%;background:${cores[Math.min(i,6)]}"><div class="s">${esc(s[0])}</div><div class="v">${fmtN(s[1])}</div>${s[2]?`<div class="c">${esc(s[2])}</div>`:""}</div>`});
+  etapas.forEach((s,i)=>{h+=`<div class="fbar" style="--w:${larg[Math.min(i,6)]}%;background:${cores[Math.min(i,6)]}"><div class="s">${esc(s[0])}</div><div class="v">${num(s[1],"n")}</div>${s[2]?`<div class="c">${esc(s[2])}</div>`:""}</div>`});
   return h+"</section>";
 }
 function tabelaCampanhas(titulo,campanhas,colunas){
@@ -106,15 +159,15 @@ function render(e){
     h=`<section><h2>${esc(e.nome)}</h2><p>Sem investimento registrado no período ${esc(e.periodo)}.</p></section>`;
   }else if(e.tipo==="vendas"&&e.vendas){
     if(e.retorno){
-      h+=`<div class="hero"><div class="rot">Retorno de investimento no período · ${esc(e.periodo)}</div><div class="valor">${fmtBRL(e.retorno)}</div><div class="inv">Investimento no período: ${fmtBRL(e.investimento)}</div></div>`;
+      h+=`<div class="hero"><div class="rot">Retorno de investimento no período · ${esc(e.periodo)}</div><div class="valor">${num(e.retorno,"brl")}</div><div class="inv">Investimento no período: ${fmtBRL(e.investimento)}</div></div>`;
     }else{
-      h+=`<div class="hero"><div class="rot">Investimento no período · ${esc(e.periodo)}</div><div class="valor">${fmtBRL(e.investimento)}</div></div>`;
+      h+=`<div class="hero"><div class="rot">Investimento no período · ${esc(e.periodo)}</div><div class="valor">${num(e.investimento,"brl")}</div></div>`;
     }
-    h+='<div class="grid">'+tile("Investimento em vendas",fmtBRL(e.vendas.investimento))+tile("Compras",fmtN(e.vendas.compras));
-    if(e.vendas.valorConversao>0)h+=tile("Valor de conversão",fmtBRL(e.vendas.valorConversao));
-    if(e.vendas.roas)h+=tile("ROAS (vendas)",fmtR(e.vendas.roas));
-    if(e.vendas.investimentoPorCompra)h+=tile("Investimento por compra",fmtBRL(e.vendas.investimentoPorCompra));
-    if(seg)h+=tile("Novos seguidores",fmtN(seg));
+    h+='<div class="grid">'+tile("Investimento em vendas",null,e.vendas.investimento,"brl")+tile("Compras",null,e.vendas.compras,"n");
+    if(e.vendas.valorConversao>0)h+=tile("Valor de conversão",null,e.vendas.valorConversao,"brl");
+    if(e.vendas.roas)h+=tile("ROAS (vendas)",null,e.vendas.roas,"r");
+    if(e.vendas.investimentoPorCompra)h+=tile("Investimento por compra",null,e.vendas.investimentoPorCompra,"brl");
+    if(seg)h+=tile("Novos seguidores",null,seg,"n");
     h+="</div>";
     h+=tabelaCampanhas("Campanhas de vendas",e.vendas.campanhas,[
       ["Compras",c=>c.compras==null?null:fmtN(c.compras)],
@@ -126,19 +179,22 @@ function render(e){
       ["Conversas",c=>c.conversas==null?null:fmtN(c.conversas)],
     ]);
   }else{
-    h+=`<div class="hero"><div class="rot">Investimento no período · ${esc(e.periodo)}</div><div class="valor">${fmtBRL(e.investimento)}</div></div>`;
+    h+=`<div class="hero"><div class="rot">Investimento no período · ${esc(e.periodo)}</div><div class="valor">${num(e.investimento,"brl")}</div></div>`;
     h+='<div class="grid">';
-    if(e.conversas)h+=tile("Conversas iniciadas",fmtN(e.conversas));
-    if(e.cliques)h+=tile("Cliques no link",fmtN(e.cliques));
-    if(e.visitas)h+=tile("Visitas",fmtN(e.visitas));
-    if(seg)h+=tile("Novos seguidores",fmtN(seg));
+    if(e.conversas)h+=tile("Conversas iniciadas",null,e.conversas,"n");
+    if(e.cliques)h+=tile("Cliques no link",null,e.cliques,"n");
+    if(e.visitas)h+=tile("Visitas",null,e.visitas,"n");
+    if(seg)h+=tile("Novos seguidores",null,seg,"n");
     h+="</div>"+funilHTML(e,seg);
     h+=tabelaCampanhas("Campanhas",e.campanhas,[
       ["Conversas",c=>c.conversas==null?null:fmtN(c.conversas)],
       ["Cliques no link",c=>c.cliques==null?null:fmtN(c.cliques)],
     ]);
   }
-  document.getElementById("conteudo").innerHTML=h;
+  const conteudo=document.getElementById("conteudo");
+  conteudo.innerHTML=h;
+  conteudo.classList.remove("buscando");
+  animarEntrada(conteudo);
   document.getElementById("relatorio").style.display="none";
   document.getElementById("rodape").textContent="Dados buscados ao vivo em "+new Date().toLocaleString("pt-BR")+".";
 }
@@ -146,6 +202,10 @@ function mostrarErro(msg){
   const a=document.getElementById("aviso");
   a.innerHTML=esc(msg);
   a.style.display="block";
+  a.classList.remove("mostrar");void a.offsetWidth;a.classList.add("mostrar");
+  const c=document.getElementById("conteudo");
+  c.classList.remove("buscando");
+  if(c.querySelector(".skeleton"))c.innerHTML="";
 }
 async function buscar(){
   const cliente=document.getElementById("cliente").value;
@@ -154,7 +214,13 @@ async function buscar(){
   const btn=document.getElementById("buscar");
   document.getElementById("aviso").style.display="none";
   if(!ini||!fim||ini>fim){mostrarErro("Confira as datas inicial e final do período.");return;}
-  btn.disabled=true;btn.textContent="Buscando...";
+  btn.disabled=true;btn.textContent="Buscando...";btn.classList.add("carregando");
+  const conteudo=document.getElementById("conteudo");
+  if(!conteudo.innerHTML.trim()){
+    conteudo.innerHTML='<div class="skeleton" aria-label="Carregando"><div class="linha grande"></div><div class="linha media"></div><div class="linha"></div></div>';
+  }else{
+    conteudo.classList.add("buscando");
+  }
   try{
     const resp=await fetch(`/api/insights?cliente=${encodeURIComponent(cliente)}&since=${ini}&until=${fim}`);
     const body=await resp.json().catch(()=>null);
@@ -166,7 +232,8 @@ async function buscar(){
   }catch(err){
     mostrarErro("A busca ao vivo não respondeu. Se você abriu pelo GitHub Pages, a versão final precisa do deploy na Vercel (veja o README do repositório). A versão estática anterior continua em painel-v1-estatico.html.");
   }finally{
-    btn.disabled=false;btn.textContent="Buscar período";
+    btn.disabled=false;btn.textContent="Buscar período";btn.classList.remove("carregando");
+    document.getElementById("conteudo").classList.remove("buscando");
   }
 }
 document.querySelectorAll(".presets button").forEach(b=>b.addEventListener("click",()=>{
@@ -183,7 +250,8 @@ document.getElementById("gerar").addEventListener("click",()=>{
   if(!atual){mostrarErro("Busque um período primeiro.");return;}
   const r=document.getElementById("relatorio");
   r.innerHTML=`<h2>Atualização de desempenho de ${esc(atual.nome)}</h2><p>Período: ${esc(atual.periodo)}</p>`+document.getElementById("conteudo").innerHTML;
-  r.style.display="block";r.scrollIntoView({behavior:"smooth"});
+  r.style.display="block";animarEntrada(r);
+  r.scrollIntoView({behavior:semMovimento?"auto":"smooth"});
 });
 document.getElementById("imprimir").addEventListener("click",()=>window.print());
 preset(7);buscar();
