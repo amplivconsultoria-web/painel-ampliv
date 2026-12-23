@@ -9,10 +9,12 @@ header{padding:20px 24px;border-bottom:1px solid var(--line)}h1{font-size:22px;m
 main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
 .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
 .controls label{font-size:12px;color:var(--mut);display:block;margin-bottom:5px}
-select,input[type=date]{background:#0f1419;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:15px}
+select,input[type=date],input[type=number]{background:#0f1419;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:15px}
 .presets{display:flex;gap:8px}button{background:#243447;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 14px;font-size:15px;cursor:pointer}
 button.on,button.primary{background:var(--acc2);border-color:var(--acc2);color:#fff;font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
 .aviso{display:none;background:#3a2f14;border:1px solid #8a6d1f;color:#f5d98b;border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+.aviso a{color:#f5d98b}
 .hero{background:linear-gradient(135deg,#14532d,#1a222c);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:16px}
 .hero .rot{color:#b7e4c7;font-size:14px}.hero .valor{font-size:44px;font-weight:800;margin:6px 0}.hero .inv{color:var(--mut);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
@@ -24,6 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
 @media (prefers-reduced-motion:reduce){.fbar{transition:none}}
 #relatorio{display:none}footer{color:var(--mut);font-size:13px;text-align:center;padding:10px}
 .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.nota{color:var(--mut);font-size:12px;margin-top:6px;max-width:230px}
 @media print{.controls,.acoes,.aviso{display:none!important}#relatorio{display:block!important}body{background:#fff;color:#111}}
 </style></head><body>
 <header><h1>Painel Ampliv</h1></header>
@@ -38,76 +41,150 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;p
   <div><label>Período</label><div class="presets">
     <button data-p="7" class="on">7 dias</button><button data-p="14">14 dias</button><button data-p="30">30 dias</button>
   </div></div>
-  <div><label for="ini">Data inicial</label><input type="date" id="ini" value="2026-12-16"></div>
-  <div><label for="fim">Data final</label><input type="date" id="fim" value="2026-12-22"></div>
-  <button id="buscar">Buscar período</button>
+  <div><label for="ini">Data inicial</label><input type="date" id="ini"></div>
+  <div><label for="fim">Data final</label><input type="date" id="fim"></div>
+  <div><label for="seguidores">Novos seguidores (opcional)</label>
+  <input type="number" id="seguidores" min="0" placeholder="ex.: 262" style="width:130px">
+  <div class="nota">A Meta não entrega seguidores novos pela API. Se preencher e for 150 ou mais, entra no relatório.</div></div>
+  <button id="buscar" class="primary">Buscar período</button>
 </div>
-<div class="aviso" id="aviso">Nesta versão, os períodos de 7, 14 e 30 dias já vêm carregados. A busca ao vivo por qualquer data do calendário entra na versão com servidor.</div>
+<div class="aviso" id="aviso"></div>
 <div id="conteudo"></div>
 <div class="acoes">
   <button class="primary" id="gerar">Gerar relatório</button>
   <button id="imprimir">Imprimir / PDF</button>
 </div>
 <section id="relatorio"></section>
-<footer>Dados atualizados em 23/12/2026.</footer>
+<footer id="rodape">Busca ao vivo pela Marketing API da Meta.</footer>
 </main>
 <script>
-const DADOS={"naty": {"7": {"periodo": "16–22/12/2026", "investimento": 930.8, "seguidores": 262.0, "tipo": "funil", "funil": [["Visualizações", 105516.0], ["Alcance", 41310.0], ["Engajamento", 25885.0], ["Interações", 612.0, "569 reações · 23 comentários · 20 salvamentos"], ["Cliques no link", 1687.0], ["Visitas", 381.0], ["Seguidores", 262.0]], "conversas": 279.0, "cliques": 1687.0, "visitas": 381.0, "campanhas": [["[nova][msg][pronta entrega][ABO]", 415.4, 152.0, 332.0], ["[nova][msg][aniversario][ABO]", 209.59, 59.0, 150.0], ["MA [Rec][Msg][Natal]", 135.99, 66.0, 156.0], ["[nova][trafego][aniversario][ABO]", 100.26, 0, 684.0], ["[traf][seguidores][ipa][42759]", 69.56, 2.0, 365.0]]}, "14": {"periodo": "09–22/12/2026", "investimento": 1803.16, "seguidores": 505.0, "tipo": "funil", "funil": [["Visualizações", 199321.0], ["Alcance", 57976.0], ["Engajamento", 46458.0], ["Interações", 1185.0, "1117 reações · 34 comentários · 34 salvamentos"], ["Cliques no link", 3155.0], ["Visitas", 614.0], ["Seguidores", 505.0]], "conversas": 512.0, "cliques": 3155.0, "visitas": 614.0, "campanhas": [["[nova][msg][pronta entrega][ABO]", 791.89, 261.0, 593.0], ["[nova][msg][aniversario][ABO]", 429.08, 110.0, 285.0], ["MA [Rec][Msg][Natal]", 255.78, 134.0, 317.0], ["[nova][trafego][aniversario][ABO]", 195.81, 3.0, 1274.0], ["[traf][seguidores][ipa][42759]", 130.6, 3.0, 686.0]]}, "30": {"periodo": "23/11–22/12/2026", "investimento": 3635.08, "seguidores": 822.0, "tipo": "funil", "funil": [["Visualizações", 363520.0], ["Alcance", 82827.0], ["Engajamento", 81220.0], ["Interações", 2044.0, "1947 reações · 49 comentários · 48 salvamentos"], ["Cliques no link", 6617.0], ["Visitas", 1456.0], ["Seguidores", 822.0]], "conversas": 916.0, "cliques": 6617.0, "visitas": 1456.0, "campanhas": [["[nova][msg][pronta entrega][ABO]", 1598.33, 472.0, 1027.0], ["[nova][msg][aniversario][ABO]", 929.57, 242.0, 679.0], ["[nova][trafego][aniversario][ABO]", 420.33, 5.0, 3320.0], ["[traf][seguidores][ipa][42759]", 298.94, 8.0, 1162.0], ["MA [Rec][Msg][Natal]", 255.78, 134.0, 317.0], ["[msg][sabado][delivery][11/26]", 72.16, 18.0, 36.0], ["MA [Msg][video Mateus] 02/12", 29.99, 14.0, 27.0], ["MA [Msg][video Mateus] 01/12", 29.98, 23.0, 49.0]]}}, "pedrinho": {"7": {"periodo": "16–22/12/2026", "investimento": 1364.78, "seguidores": 116.0, "tipo": "vendas", "retorno": 23495.5, "vendas_inv": 977.91, "compras": 181.0, "roas": 24.026239633504108, "inv_compra": 5.4028176795580105, "campanhas_vendas": [["[ampliv][vendas][paulinia][fds][quente] - Vitalicia (2000/mes)", 418.36, 94.0, 11763.0], ["[ampliv][vendas][paulinia][semana][quente] - Vitalicia (1000/mes)", 243.5, 65.0, 8929.7], ["[ampliv][vendas][paulinia][semana][LaL]  - Vitalicia (400/mes)", 99.92, 10.0, 1330.8], ["[ampliv][vendas][paulinia][fds][frio] - Vitalicia (400/mes)", 83.4, 3.0, 353.0], ["[ampliv][vendas][paulinia][fds][LaL] - Vitalicia (400/mes)", 71.07, 5.0, 590.0], ["[ampliv][vendas][paulinia][semana][frio] - Vitalicia (300/mes)", 61.66, 4.0, 529.0]], "outras": [["[eng][paulinia][videos]", 146.1, 16.0, 0], ["[traf][seguidores][10312]", 171.3, 186.0, 1.0], ["[traf][ifood][frio]", 69.47, 292.0, 0]]}, "14": {"periodo": "09–22/12/2026", "investimento": 2693.39, "seguidores": 227.0, "tipo": "vendas", "retorno": 43535.9, "vendas_inv": 1922.59, "compras": 344.0, "roas": 22.644401562475622, "inv_compra": 5.588924418604651, "campanhas_vendas": [["[ampliv][vendas][paulinia][fds][quente] - Vitalicia (2000/mes)", 829.55, 187.0, 23770.7], ["[ampliv][vendas][paulinia][semana][quente] - Vitalicia (1000/mes)", 466.93, 107.0, 14022.5], ["[ampliv][vendas][paulinia][semana][LaL]  - Vitalicia (400/mes)", 183.19, 15.0, 1741.8], ["[ampliv][vendas][paulinia][fds][frio] - Vitalicia (400/mes)", 180.54, 13.0, 1481.9], ["[ampliv][vendas][paulinia][fds][LaL] - Vitalicia (400/mes)", 145.52, 16.0, 1809.0], ["[ampliv][vendas][paulinia][semana][frio] - Vitalicia (300/mes)", 116.86, 6.0, 710.0]], "outras": [["[eng][paulinia][videos]", 280.74, 31.0, 0], ["[traf][seguidores][10312]", 349.56, 389.0, 2.0], ["[traf][ifood][frio]", 140.5, 615.0, 0]]}, "30": {"periodo": "23/11–22/12/2026", "investimento": 5839.45, "seguidores": 485.0, "tipo": "vendas", "retorno": 79778.0, "vendas_inv": 4131.22, "compras": 662.0, "roas": 19.311002560986825, "inv_compra": 6.240513595166163, "campanhas_vendas": [["[ampliv][vendas][paulinia][fds][quente] - Vitalicia (2000/mes)", 1816.01, 371.0, 45104.0], ["[ampliv][vendas][paulinia][semana][quente] - Vitalicia (1000/mes)", 1001.21, 191.0, 23565.4], ["[ampliv][vendas][paulinia][semana][LaL]  - Vitalicia (400/mes)", 422.16, 38.0, 4016.8], ["[ampliv][vendas][paulinia][fds][frio] - Vitalicia (400/mes)", 392.78, 30.0, 3591.8], ["[ampliv][vendas][paulinia][semana][frio] - Vitalicia (300/mes)", 268.54, 10.0, 1156.0], ["[ampliv][vendas][paulinia][fds][LaL] - Vitalicia (400/mes)", 230.52, 22.0, 2344.0]], "outras": [["[eng][paulinia][videos]", 601.67, 69.0, 0], ["[traf][seguidores][10312]", 746.41, 784.0, 6.0], ["[traf][ifood][frio]", 300.49, 2127.0, 0], ["MA [Eng][Vaga]", 59.66, 85.0, 21.0]]}}, "mundo": {"7": {"periodo": "16–22/12/2026", "tipo": "funil", "investimento": 1779.09, "seguidores": 383.0, "funil": [["Visualizações", 259737.0, "ThruPlays: 18.812"], ["Alcance", 212904.0], ["Engajamento", 89983.0], ["Interações", 1044.0, "741 reações · 8 comentários · 35 salvamentos · 260 compartilhamentos"], ["Cliques no link", 14265.0], ["Visitas", 2644.0], ["Seguidores", 383.0]], "conversas": 9.0, "cliques": 14265.0, "visitas": 2644.0, "campanhas": [["[TRAF] [HEROIS E PERSONAGENS] (TS)", 709.44, 4948.0, 108.0], ["[TRAF] [perfil] [DIVERSOS]", 444.84, 4499.0, 198.0], ["[TRAF] [SITE]", 270.89, 3287.0, 28.0], ["[TRAF] [DIVERSOS] [POÇOS DE CALDAS]", 261.12, 954.0, 48.0], ["[TRAF] [PERFIL][VIDEO VIEW]", 92.8, 577.0, 1.0]]}, "14": {"periodo": "09–22/12/2026", "tipo": "funil", "investimento": 2642.4, "seguidores": 569.0, "funil": [["Visualizações", 384963.0, "ThruPlays: 28.446"], ["Alcance", 305089.0], ["Engajamento", 135071.0], ["Interações", 1524.0, "1080 reações · 23 comentários · 52 salvamentos · 369 compartilhamentos"], ["Cliques no link", 20933.0], ["Visitas", 3889.0], ["Seguidores", 569.0]], "conversas": 15.0, "cliques": 20933.0, "visitas": 3889.0, "campanhas": [["[TRAF] [HEROIS E PERSONAGENS] (TS)", 1060.09, 7269.0, 184.0], ["[TRAF] [perfil] [DIVERSOS]", 662.53, 6648.0, 275.0], ["[TRAF] [DIVERSOS] [POÇOS DE CALDAS]", 397.38, 1454.0, 68.0], ["[TRAF] [SITE]", 390.74, 4731.0, 41.0], ["[TRAF] [PERFIL][VIDEO VIEW]", 131.66, 831.0, 1.0]]}, "30": {"periodo": "23/11–22/12/2026", "tipo": "funil", "investimento": 5828.63, "seguidores": 1439.0, "funil": [["Visualizações", 896742.0, "ThruPlays: 65.226"], ["Alcance", 647069.0], ["Engajamento", 311576.0], ["Interações", 3939.0, "2744 reações · 46 comentários · 131 salvamentos · 1018 compartilhamentos"], ["Cliques no link", 47866.0], ["Visitas", 9286.0], ["Seguidores", 1439.0]], "conversas": 40.0, "cliques": 47866.0, "visitas": 9286.0, "campanhas": [["[TRAF] [HEROIS E PERSONAGENS] (TS)", 2323.53, 16743.0, 453.0], ["[TRAF] [perfil] [DIVERSOS]", 1464.16, 14767.0, 726.0], ["[TRAF] [SITE]", 875.07, 11373.0, 132.0], ["[TRAF] [DIVERSOS] [POÇOS DE CALDAS]", 874.27, 3197.0, 125.0], ["[TRAF] [PERFIL][VIDEO VIEW]", 291.6, 1786.0, 3.0]]}}};
-const NOMES={naty:"Naty Doces",pedrinho:"Pedrinho Pizzaria",mundo:"Mundo dos Heróis"};
-const RANGES={"7":["2026-12-16","2026-12-22"],"14":["2026-12-09","2026-12-22"],"30":["2026-11-23","2026-12-22"]};
-let cliente="naty",periodo="7";
 const fmtBRL=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtN=v=>Math.round(v).toLocaleString("pt-BR");
 const fmtR=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let atual=null;
+
+function iso(d){return d.toISOString().slice(0,10)}
+function preset(dias){
+  const fim=new Date();fim.setDate(fim.getDate()-1);
+  const ini=new Date(fim);ini.setDate(ini.getDate()-(dias-1));
+  document.getElementById("ini").value=iso(ini);
+  document.getElementById("fim").value=iso(fim);
+}
 function tile(r,v){return `<div class="tile"><div class="r">${r}</div><div class="v">${v}</div></div>`}
-function funilHTML(e){
+function seguidoresManual(){
+  const v=Number(document.getElementById("seguidores").value);
+  return Number.isFinite(v)&&v>=150?v:null;
+}
+function funilHTML(e,seg){
   const cores=["#a7f3c9","#7fe6ab","#55d98c","#35c76e","#22b35c","#15934a","#0c7a3c"];
   const larg=[100,92,84,76,68,60,52];
+  const etapas=[...e.funil];
+  if(seg)etapas.push(["Seguidores",seg]);
+  if(!etapas.length)return "";
   let h="<section><h2>Funil do período</h2>";
-  e.funil.forEach((s,i)=>{h+=`<div class="fbar" style="width:${larg[Math.min(i,6)]}%;background:${cores[Math.min(i,6)]}"><div class="s">${s[0]}</div><div class="v">${fmtN(s[1])}</div>${s[2]?`<div class="c">${s[2]}</div>`:""}</div>`});
+  etapas.forEach((s,i)=>{h+=`<div class="fbar" style="width:${larg[Math.min(i,6)]}%;background:${cores[Math.min(i,6)]}"><div class="s">${esc(s[0])}</div><div class="v">${fmtN(s[1])}</div>${s[2]?`<div class="c">${esc(s[2])}</div>`:""}</div>`});
   return h+"</section>";
 }
-function render(){
-  const e=DADOS[cliente][periodo];let h="";
-  if(e.tipo==="vendas"){
-    h+=`<div class="hero"><div class="rot">Retorno de investimento no período · ${e.periodo}</div><div class="valor">${fmtBRL(e.retorno)}</div><div class="inv">Investimento no período: ${fmtBRL(e.investimento)}</div></div>`;
-    h+='<div class="grid">'+tile("Investimento em vendas",fmtBRL(e.vendas_inv))+tile("Compras",fmtN(e.compras))+tile("Valor de conversão",fmtBRL(e.retorno))+tile("ROAS (vendas)",fmtR(e.roas))+tile("Investimento por compra",fmtBRL(e.inv_compra));
-    if(e.seguidores>=150)h+=tile("Novos seguidores",fmtN(e.seguidores));
-    h+="</div><section><h2>Campanhas de vendas</h2><table><tr><th>Campanha</th><th class='n'>Investimento</th><th class='n'>Compras</th><th class='n'>Valor de conversão</th><th class='n'>ROAS</th></tr>";
-    e.campanhas_vendas.forEach(c=>{h+=`<tr><td>${c[0]}</td><td class="n">${fmtBRL(c[1])}</td><td class="n">${fmtN(c[2])}</td><td class="n">${fmtBRL(c[3])}</td><td class="n">${c[1]?fmtR(c[3]/c[1]):"—"}</td></tr>`});
-    h+="</table></section>";
-    if(e.outras.length){h+="<section><h2>Outras campanhas</h2><table><tr><th>Campanha</th><th class='n'>Investimento</th><th class='n'>Cliques no link</th><th class='n'>Conversas</th></tr>";
-      e.outras.forEach(c=>{h+=`<tr><td>${c[0]}</td><td class="n">${fmtBRL(c[1])}</td><td class="n">${fmtN(c[2])}</td><td class="n">${fmtN(c[3])}</td></tr>`});h+="</table></section>"}
+function tabelaCampanhas(titulo,campanhas,colunas){
+  if(!campanhas.length)return "";
+  let h=`<section><h2>${titulo}</h2><table><tr><th>Campanha</th><th class='n'>Investimento</th>`;
+  colunas.forEach(c=>{h+=`<th class='n'>${c[0]}</th>`});
+  h+="</tr>";
+  campanhas.forEach(c=>{
+    h+=`<tr><td>${esc(c.nome)}</td><td class="n">${fmtBRL(c.investimento)}</td>`;
+    colunas.forEach(col=>{const v=col[1](c);h+=`<td class="n">${v==null?"—":v}</td>`});
+    h+="</tr>";
+  });
+  return h+"</table></section>";
+}
+function render(e){
+  atual=e;
+  const seg=seguidoresManual();
+  let h="";
+  if(!e.investimento){
+    h=`<section><h2>${esc(e.nome)}</h2><p>Sem investimento registrado no período ${esc(e.periodo)}.</p></section>`;
+  }else if(e.tipo==="vendas"&&e.vendas){
+    if(e.retorno){
+      h+=`<div class="hero"><div class="rot">Retorno de investimento no período · ${esc(e.periodo)}</div><div class="valor">${fmtBRL(e.retorno)}</div><div class="inv">Investimento no período: ${fmtBRL(e.investimento)}</div></div>`;
+    }else{
+      h+=`<div class="hero"><div class="rot">Investimento no período · ${esc(e.periodo)}</div><div class="valor">${fmtBRL(e.investimento)}</div></div>`;
+    }
+    h+='<div class="grid">'+tile("Investimento em vendas",fmtBRL(e.vendas.investimento))+tile("Compras",fmtN(e.vendas.compras));
+    if(e.vendas.valorConversao>0)h+=tile("Valor de conversão",fmtBRL(e.vendas.valorConversao));
+    if(e.vendas.roas)h+=tile("ROAS (vendas)",fmtR(e.vendas.roas));
+    if(e.vendas.investimentoPorCompra)h+=tile("Investimento por compra",fmtBRL(e.vendas.investimentoPorCompra));
+    if(seg)h+=tile("Novos seguidores",fmtN(seg));
+    h+="</div>";
+    h+=tabelaCampanhas("Campanhas de vendas",e.vendas.campanhas,[
+      ["Compras",c=>c.compras==null?null:fmtN(c.compras)],
+      ["Valor de conversão",c=>c.valorConversao?fmtBRL(c.valorConversao):null],
+      ["ROAS",c=>c.valorConversao&&c.investimento?fmtR(c.valorConversao/c.investimento):null],
+    ]);
+    h+=tabelaCampanhas("Outras campanhas",e.outrasCampanhas,[
+      ["Cliques no link",c=>c.cliques==null?null:fmtN(c.cliques)],
+      ["Conversas",c=>c.conversas==null?null:fmtN(c.conversas)],
+    ]);
   }else{
-    h+=`<div class="hero"><div class="rot">Investimento no período · ${e.periodo}</div><div class="valor">${fmtBRL(e.investimento)}</div></div>`;
-    h+='<div class="grid">'+tile("Conversas iniciadas",fmtN(e.conversas))+tile("Cliques no link",fmtN(e.cliques))+tile("Visitas",fmtN(e.visitas));
-    if(e.seguidores>=150)h+=tile("Novos seguidores",fmtN(e.seguidores));
-    h+="</div>"+funilHTML(e);
-    h+="<section><h2>Campanhas</h2><table><tr><th>Campanha</th><th class='n'>Investimento</th>"+(cliente==="mundo"?"<th class='n'>Cliques no link</th><th class='n'>Novos seguidores</th>":"<th class='n'>Conversas</th><th class='n'>Cliques no link</th>")+"</tr>";
-    e.campanhas.forEach(c=>{h+=`<tr><td>${c[0]}</td><td class="n">${fmtBRL(c[1])}</td><td class="n">${c[2]==null?"—":fmtN(c[2])}</td><td class="n">${c[3]==null?"—":fmtN(c[3])}</td></tr>`});
-    h+="</table></section>";
+    h+=`<div class="hero"><div class="rot">Investimento no período · ${esc(e.periodo)}</div><div class="valor">${fmtBRL(e.investimento)}</div></div>`;
+    h+='<div class="grid">';
+    if(e.conversas)h+=tile("Conversas iniciadas",fmtN(e.conversas));
+    if(e.cliques)h+=tile("Cliques no link",fmtN(e.cliques));
+    if(e.visitas)h+=tile("Visitas",fmtN(e.visitas));
+    if(seg)h+=tile("Novos seguidores",fmtN(seg));
+    h+="</div>"+funilHTML(e,seg);
+    h+=tabelaCampanhas("Campanhas",e.campanhas,[
+      ["Conversas",c=>c.conversas==null?null:fmtN(c.conversas)],
+      ["Cliques no link",c=>c.cliques==null?null:fmtN(c.cliques)],
+    ]);
   }
   document.getElementById("conteudo").innerHTML=h;
   document.getElementById("relatorio").style.display="none";
+  document.getElementById("rodape").textContent="Dados buscados ao vivo em "+new Date().toLocaleString("pt-BR")+".";
 }
-document.getElementById("cliente").addEventListener("change",ev=>{cliente=ev.target.value;render()});
+function mostrarErro(msg){
+  const a=document.getElementById("aviso");
+  a.innerHTML=esc(msg);
+  a.style.display="block";
+}
+async function buscar(){
+  const cliente=document.getElementById("cliente").value;
+  const ini=document.getElementById("ini").value;
+  const fim=document.getElementById("fim").value;
+  const btn=document.getElementById("buscar");
+  document.getElementById("aviso").style.display="none";
+  if(!ini||!fim||ini>fim){mostrarErro("Confira as datas inicial e final do período.");return;}
+  btn.disabled=true;btn.textContent="Buscando...";
+  try{
+    const resp=await fetch(`/api/insights?cliente=${encodeURIComponent(cliente)}&since=${ini}&until=${fim}`);
+    const body=await resp.json().catch(()=>null);
+    if(!resp.ok||!body||body.erro){
+      mostrarErro(body?.erro||"A busca ao vivo não respondeu. Se você abriu pelo GitHub Pages, a versão final precisa do deploy na Vercel (veja o README do repositório). A versão estática anterior continua em painel-v1-estatico.html.");
+      return;
+    }
+    render(body);
+  }catch(err){
+    mostrarErro("A busca ao vivo não respondeu. Se você abriu pelo GitHub Pages, a versão final precisa do deploy na Vercel (veja o README do repositório). A versão estática anterior continua em painel-v1-estatico.html.");
+  }finally{
+    btn.disabled=false;btn.textContent="Buscar período";
+  }
+}
 document.querySelectorAll(".presets button").forEach(b=>b.addEventListener("click",()=>{
-  periodo=b.dataset.p;document.querySelectorAll(".presets button").forEach(x=>x.classList.toggle("on",x===b));
-  document.getElementById("ini").value=RANGES[periodo][0];document.getElementById("fim").value=RANGES[periodo][1];
-  document.getElementById("aviso").style.display="none";render();
+  document.querySelectorAll(".presets button").forEach(x=>x.classList.toggle("on",x===b));
+  preset(Number(b.dataset.p));buscar();
 }));
+document.getElementById("cliente").addEventListener("change",buscar);
 document.getElementById("buscar").addEventListener("click",()=>{
-  const ini=document.getElementById("ini").value,fim=document.getElementById("fim").value;
-  const achou=Object.keys(RANGES).find(p=>RANGES[p][0]===ini&&RANGES[p][1]===fim);
-  if(achou){periodo=achou;document.querySelectorAll(".presets button").forEach(x=>x.classList.toggle("on",x.dataset.p===achou));
-    document.getElementById("aviso").style.display="none";render();}
-  else document.getElementById("aviso").style.display="block";
+  document.querySelectorAll(".presets button").forEach(x=>x.classList.remove("on"));
+  buscar();
 });
+document.getElementById("seguidores").addEventListener("change",()=>{if(atual)render(atual)});
 document.getElementById("gerar").addEventListener("click",()=>{
-  const e=DADOS[cliente][periodo];const r=document.getElementById("relatorio");
-  r.innerHTML=`<h2>Atualização de desempenho de ${NOMES[cliente]}</h2><p>Período: ${e.periodo}</p>`+document.getElementById("conteudo").innerHTML;
+  if(!atual){mostrarErro("Busque um período primeiro.");return;}
+  const r=document.getElementById("relatorio");
+  r.innerHTML=`<h2>Atualização de desempenho de ${esc(atual.nome)}</h2><p>Período: ${esc(atual.periodo)}</p>`+document.getElementById("conteudo").innerHTML;
   r.style.display="block";r.scrollIntoView({behavior:"smooth"});
 });
 document.getElementById("imprimir").addEventListener("click",()=>window.print());
-render();
+preset(7);buscar();
 </script></body></html>
